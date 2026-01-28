@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💘 Be My Valentine?</title>
+  <style>
+    :root {
+      --bg1: #ffdde7;
+      --bg2: #fff1f6;
+      --yes: #22c55e;
+      --no: #ef4444;
+      --text: #111827;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(circle at 20% 20%, var(--bg2), var(--bg1));
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .card {
+      width: min(560px, 92vw);
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+      position: relative;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 42px);
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0 0 18px;
+      font-size: 16px;
+      opacity: 0.85;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      position: relative;
+      min-height: 88px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      padding: 14px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 18px;
+      transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #yesBtn {
+      background: var(--yes);
+      color: white;
+      transform-origin: center;
+    }
+    #yesBtn:hover { transform: translateY(-1px) scale(var(--yesScale, 1)); }
+    #yesBtn:active { transform: translateY(0px) scale(calc(var(--yesScale, 1) * 0.98)); }
+
+    #noBtn {
+      background: var(--no);
+      color: white;
+      position: relative;
+    }
+    #noBtn:hover { transform: translateY(-1px); }
+    #noBtn:active { transform: translateY(0px) scale(0.98); }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .hearts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 24px;
+    }
+    .heart {
+      position: absolute;
+      font-size: 18px;
+      opacity: 0.9;
+      animation: floatUp 1200ms ease-out forwards;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.15));
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) scale(0.9); opacity: 0.0; }
+      10%  { opacity: 1; }
+      100% { transform: translateY(-120px) scale(1.35); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="hearts" id="hearts"></div>
+    <h1>Will you be my Valentine? 💘</h1>
+    <p>(There is a correct answer.)</p>
+
+    <div class="buttons" id="btnArea">
+      <button id="yesBtn">Yes 💖</button>
+      <button id="noBtn">No 🙃</button>
+    </div>
+
+    <div class="result" id="result">YAYYYYY 💞🥹 See you on Valentine’s! 🌹</div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+    const result = document.getElementById("result");
+    const hearts = document.getElementById("hearts");
+    const btnArea = document.getElementById("btnArea");
+
+    let noClicks = 0;
+    let yesScale = 1;
+
+    function setYesScale(scale) {
+      // store scale in a CSS var so hover/active still feel nice
+      yesBtn.style.setProperty("--yesScale", scale.toFixed(3));
+      yesBtn.style.transform = `scale(${scale})`;
+    }
+
+    function spawnHearts(count = 10) {
+      const rect = hearts.getBoundingClientRect();
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "heart";
+        el.textContent = Math.random() > 0.5 ? "💖" : "💘";
+        el.style.left = (Math.random() * (rect.width - 20)) + "px";
+        el.style.top = (rect.height - 30) + "px";
+        el.style.animationDelay = (Math.random() * 120) + "ms";
+        hearts.appendChild(el);
+        setTimeout(() => el.remove(), 1400);
+      }
+    }
+
+    function moveNoButton() {
+      // makes "No" dodge around inside the button area
+      const areaRect = btnArea.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+
+      const padding = 8;
+      const maxX = areaRect.width  - noRect.width  - padding;
+      const maxY = areaRect.height - noRect.height - padding;
+
+      const x = Math.max(padding, Math.random() * maxX);
+      const y = Math.max(padding, Math.random() * maxY);
+
+      noBtn.style.position = "absolute";
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+    }
+
+    noBtn.addEventListener("click", () => {
+      noClicks++;
+
+      // Make YES bigger each time NO is clicked
+      // (gentle exponential growth, capped so it doesn't break mobile)
+      yesScale = Math.min(2.8, 1 * Math.pow(1.18, noClicks));
+      setYesScale(yesScale);
+
+      // Make NO run away after the first click
+      moveNoButton();
+
+      // Fun escalating text
+      const messages = [
+        "No 🙃",
+        "Are you sure? 😳",
+        "Think again... 🥺",
+        "C’monnnnn 😭",
+        "This is getting suspicious 👀",
+        "You can’t escape 💘"
+      ];
+      noBtn.textContent = messages[Math.min(noClicks, messages.length - 1)];
+    });
+
+    // Optional: NO runs away on hover too (uncomment if you want it extra chaotic)
+    // noBtn.addEventListener("mouseenter", () => { if (noClicks > 0) moveNoButton(); });
+
+    yesBtn.addEventListener("click", () => {
+      btnArea.style.display = "none";
+      result.style.display = "block";
+      spawnHearts(18);
+    });
+
+    // Initial scale
+    setYesScale(1);
+  </script>
+</body>
+</html>
+
